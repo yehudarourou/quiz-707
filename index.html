@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>חידון</title>
+    <style>
+      /* styles.css */
+      :root {
+        --primary: #5a67d8;
+        --primary-dark: #434190;
+        --secondary: #edf2f7;
+        --success: #38a169;
+        --danger: #e53e3e;
+        --text-dark: #2d3748;
+        --bg-gray: #f7fafc;
+      }
+
+      body {
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        margin: 0;
+        padding: 20px;
+        direction: rtl;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .card {
+        background: white;
+        padding: 2rem;
+        border-radius: 20px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        max-width: 750px;
+        width: 100%;
+        position: relative;
+        min-height: 400px;
+      }
+
+      #selection-screen h1 {
+        color: #1a2a6c;
+        border-bottom: 3px solid #f1c40f;
+        padding-bottom: 10px;
+      }
+      .section {
+        margin-bottom: 20px;
+        border: 1px solid #eee;
+        padding: 15px;
+        border-radius: 8px;
+      }
+      .section-header {
+        display: flex;
+        align-items: center;
+        background: #f8f9fa;
+        padding: 8px;
+        margin: -15px -15px 15px -15px;
+        border-radius: 8px 8px 0 0;
+      }
+      .section-header h2 {
+        margin: 0;
+        font-size: 1.1em;
+        flex-grow: 1;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 8px;
+      }
+      .book-item {
+        display: flex;
+        align-items: center;
+        font-size: 0.9em;
+      }
+      .book-item input {
+        margin-left: 8px;
+        cursor: pointer;
+      }
+      .book-item:hover {
+        background: #f1f5f9;
+        border-radius: 4px;
+      }
+
+      .progress-container {
+        width: 100%;
+        background: #edf2f7;
+        height: 8px;
+        border-radius: 4px;
+        margin: 10px 0;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #5a67d8, #764ba2);
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+
+      .game-info {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+
+      #timer-display {
+        font-size: 2rem;
+        font-weight: 900;
+        color: var(--primary);
+        background: #e8eef7;
+        padding: 8px 16px;
+        border-radius: 12px;
+        min-width: 80px;
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      #timer-display.warning {
+        color: var(--danger);
+        background: #ffe8e8;
+        animation: timerPulse 0.6s infinite;
+      }
+
+      @keyframes timerPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.15); }
+      }
+
+      .hebrew-verse {
+        font-size: 1.6rem;
+        line-height: 2.4rem;
+        color: var(--text-dark);
+        margin: 20px 0;
+        padding: 15px;
+        background: var(--bg-gray);
+        border-radius: 12px;
+        border-right: 6px solid var(--primary);
+      }
+      .main-btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 1.1rem;
+        font-weight: bold;
+        width: 100%;
+        transition: 0.2s;
+        margin-top: 10px;
+      }
+      .main-btn:hover { background: var(--primary-dark); }
+      .choice-btn {
+        background: white;
+        border: 2px solid var(--secondary);
+        padding: 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        flex: 1;
+      }
+      .choice-btn:hover { border-color: var(--primary); }
+      .grid-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+        gap: 10px;
+        margin-top: 15px;
+        max-height: 200px;
+        overflow-y: auto;
+        padding: 10px;
+        border: 1px solid #eee;
+      }
+      .item-btn {
+        background: var(--bg-gray);
+        border: 1px solid #cbd5e0;
+        padding: 8px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .item-btn:hover {
+        background: var(--primary);
+        color: white;
+        transform: scale(1.05);
+      }
+
+      .main-btn:active, .choice-btn:active, .item-btn:active { transform: scale(0.97); }
+
+      #loader-screen {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 300px;
+      }
+      .spinner {
+        border: 4px solid rgba(0, 0, 0, 0.1);
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border-left-color: var(--primary);
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .fade-in { animation: fadeIn 0.5s ease forwards; }
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+      #round-result-ui { animation: popIn 0.5s ease; }
+      @keyframes popIn {
+        0% { transform: scale(0.8); opacity: 0; }
+        50% { transform: scale(1.05); opacity: 1; }
+        100% { transform: scale(1); }
+      }
+
+      #total-points-display { animation: scorePulse 1s ease-in-out; }
+      @keyframes scorePulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+      }
+
+      @media (max-width: 480px) {
+        body { padding: 10px; }
+        .card { padding: 1rem; }
+        #timer-display { font-size: 1.6rem; min-width: 60px; }
+        .hebrew-verse { font-size: 1.3rem; line-height: 1.8rem; }
+        .game-info { flex-direction: column; align-items: flex-start; }
+        #final-ui div[style*="flex"] { flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div id="selection-screen">
+        <h1>בחירת מיקוד לחידון</h1>
+        <p>סמן את הספרים שמהם תרצה לקבל שאלות:</p>
+
+        <div class="section" id="sec-torah">
+          <div class="section-header">
+            <input
+              type="checkbox"
+              id="all-torah"
+              onclick="toggleSection('sec-torah', this.checked)"
+            />
+            <h2>תורה</h2>
+          </div>
+          <div class="grid" id="grid-torah"></div>
+        </div>
+
+        <div class="section" id="sec-neviim">
+          <div class="section-header">
+            <input
+              type="checkbox"
+              id="all-neviim"
+              onclick="toggleSection('sec-neviim', this.checked)"
+            />
+            <h2>נביאים</h2>
+          </div>
+          <div class="grid" id="grid-neviim"></div>
+        </div>
+
+        <div class="section" id="sec-ketuvim">
+          <div class="section-header">
+            <input
+              type="checkbox"
+              id="all-ketuvim"
+              onclick="toggleSection('sec-ketuvim', this.checked)"
+            />
+            <h2>כתובים</h2>
+          </div>
+          <div class="grid" id="grid-ketuvim"></div>
+        </div>
+
+        <button class="main-btn" onclick="saveAndStart()">
+          שמור והתחל בחידון
+        </button>
+      </div>
+
+      <div id="loader-screen">
+        <div class="spinner"></div>
+        <p id="loader-text">מחפש פסוק במיקוד שלך...</p>
+      </div>
+
+      <div id="game-ui" style="display: none" class="fade-in">
+        <div class="game-header">
+          <div class="game-info">
+            <span>פסוק <span id="round-num">1</span> מתוך 5</span>
+            <span id="timer-display">30</span>
+          </div>
+          <div class="progress-container">
+            <div id="p-bar" class="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="hebrew-verse" id="hebrew-text"></div>
+
+        <div id="category-ui" class="quiz-section">
+          <h3>מאיזו קטגוריה הפסוק?</h3>
+          <div style="display: flex; gap: 10px">
+            <button class="choice-btn" onclick="checkCategory('Torah')">
+              תורה
+            </button>
+            <button class="choice-btn" onclick="checkCategory('Nevim')">
+              נביאים
+            </button>
+            <button class="choice-btn" onclick="checkCategory('Ketuvim')">
+              כתובים
+            </button>
+          </div>
+        </div>
+
+        <div id="book-ui" class="quiz-section" style="display: none">
+          <h3>באיזה ספר?</h3>
+          <div id="book-options" class="grid-container" style="grid-template-columns: repeat(3, 1fr)"></div>
+        </div>
+
+        <div id="chapter-ui" class="quiz-section" style="display: none">
+          <h3>באיזה פרק?</h3>
+          <div id="chapter-options" class="grid-container"></div>
+        </div>
+
+        <div id="verse-ui" class="quiz-section" style="display: none">
+          <h3>באיזה פסוק?</h3>
+          <div id="verse-options" class="grid-container"></div>
+        </div>
+
+        <div id="round-result-ui" style="display: none; text-align: center">
+          <div id="round-msg" style="font-size: 1.5rem; font-weight: bold"></div>
+          <div id="ref-title" style="color: #4a5568; margin: 10px 0"></div>
+          <a id="sefaria-btn" style="color: blue; text-decoration: none; font-weight: bold" target="_blank">📖 לצפייה בספריא</a>
+          <button class="main-btn" id="next-btn" onclick="generateAndFetch()">
+            לפסוק הבא
+          </button>
+        </div>
+      </div>
+
+      <div id="final-ui" style="display: none; text-align: center">
+        <h1>המשחק הסתיים!</h1>
+        <p>הניקוד הסופי שלך:</p>
+        <div style="font-size: 4rem; color: var(--primary); font-weight: 800" id="total-points-display">0</div>
+        <div style="display: flex; gap: 15px; justify-content: center; margin-top: 30px;">
+          <button class="main-btn" onclick="replayGame()">משחק חוזר</button>
+          <button class="main-btn" onclick="backToSelection()">שינוי מיקוד</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* script.js */
+      const otData = [
+        ["Genesis", [31, 25, 24, 26, 32, 22, 24, 22, 29, 32, 32, 20, 18, 24, 21, 16, 27, 33, 38, 18, 34, 24, 20, 67, 34, 35, 46, 22, 35, 43, 54, 33, 20, 31, 29, 43, 36, 30, 23, 23, 57, 38, 34, 34, 28, 34, 31, 22, 33, 26], "Torah", "בראשית"],
+        ["Exodus", [22, 25, 22, 31, 23, 30, 29, 28, 35, 29, 10, 51, 22, 31, 27, 36, 16, 27, 25, 23, 36, 30, 33, 18, 40, 37, 21, 43, 46, 38, 18, 35, 23, 35, 35, 38, 29, 31, 43, 38], "Torah", "שמות"],
+        ["Leviticus", [17, 16, 17, 35, 26, 23, 38, 36, 24, 20, 47, 8, 59, 57, 33, 34, 16, 30, 37, 27, 24, 33, 44, 23, 55, 46, 34], "Torah", "ויקרא"],
+        ["Numbers", [54, 34, 51, 49, 31, 27, 89, 26, 23, 36, 35, 16, 33, 45, 41, 35, 28, 32, 22, 29, 35, 41, 30, 25, 18, 65, 23, 31, 39, 17, 54, 42, 56, 29, 34, 13], "Torah", "במדבר"],
+        ["Deuteronomy", [46, 37, 29, 49, 30, 25, 26, 20, 29, 22, 32, 31, 19, 29, 23, 22, 20, 22, 21, 20, 23, 29, 26, 22, 19, 19, 26, 69, 28, 20, 30, 52, 29, 12], "Torah", "דברים"],
+        ["Joshua", [18, 24, 17, 24, 15, 27, 26, 35, 27, 43, 23, 24, 33, 15, 63, 10, 18, 28, 51, 9, 45, 34, 16, 33], "Nevim", "יהושע"],
+        ["Judges", [36, 23, 31, 24, 31, 40, 25, 35, 57, 18, 40, 15, 25, 20, 20, 31, 13, 31, 30, 48, 25], "Nevim", "שופטים"],
+        ["I Samuel", [28, 36, 21, 22, 12, 21, 17, 22, 27, 27, 15, 25, 23, 52, 35, 23, 58, 30, 24, 42, 16, 23, 28, 23, 44, 25, 12, 25, 11, 31, 13], "Nevim", "שמואל א"],
+        ["II Samuel", [27, 32, 39, 12, 25, 23, 29, 18, 13, 19, 27, 31, 39, 33, 37, 23, 29, 32, 44, 26, 22, 51, 39, 25], "Nevim", "שמואל ב"],
+        ["I Kings", [53, 46, 28, 20, 32, 38, 51, 66, 28, 29, 43, 33, 34, 31, 34, 34, 24, 46, 21, 43, 29, 54], "Nevim", "מלכים א"],
+        ["II Kings", [18, 25, 27, 44, 27, 33, 20, 29, 37, 36, 20, 22, 25, 29, 38, 20, 41, 37, 37, 21, 26, 20, 37, 20, 30], "Nevim", "מלכים ב"],
+        ["Isaiah", [31, 22, 26, 6, 30, 13, 25, 23, 20, 34, 16, 6, 22, 32, 9, 14, 14, 7, 25, 6, 17, 25, 18, 23, 12, 21, 13, 29, 24, 33, 9, 20, 24, 17, 10, 22, 38, 22, 8, 31, 29, 25, 28, 28, 25, 13, 15, 22, 26, 11, 23, 15, 12, 17, 13, 12, 21, 14, 21, 22, 11, 12, 19, 11, 25, 24], "Nevim", "ישעיהו"],
+        ["Jeremiah", [19, 37, 25, 31, 31, 30, 34, 23, 25, 25, 23, 17, 27, 22, 21, 21, 27, 23, 15, 18, 14, 30, 40, 10, 38, 24, 22, 17, 32, 24, 40, 44, 26, 22, 19, 32, 21, 28, 18, 16, 18, 22, 13, 30, 5, 28, 7, 47, 39, 46, 64, 34], "Nevim", "ירמיהו"],
+        ["Ezekiel", [28, 10, 27, 17, 17, 14, 27, 18, 11, 22, 25, 28, 23, 23, 8, 63, 24, 32, 14, 44, 37, 31, 49, 27, 17, 21, 36, 26, 21, 26, 18, 32, 33, 31, 15, 38, 28, 23, 29, 49, 26, 20, 27, 31, 25, 24, 23, 35], "Nevim", "יחזקאל"],
+        ["Hosea", [9, 25, 5, 19, 15, 11, 16, 14, 17, 15, 11, 15, 15, 10], "Nevim", "הושע"],
+        ["Joel", [20, 27, 5, 21], "Nevim", "יואל"],
+        ["Amos", [15, 16, 15, 13, 27, 14, 17, 14, 15], "Nevim", "עמוס"],
+        ["Obadiah", [21], "Nevim", "עובדיה"],
+        ["Jonah", [16, 11, 10, 11], "Nevim", "יונה"],
+        ["Micah", [16, 13, 12, 14, 14, 16, 20], "Nevim", "מיכה"],
+        ["Nahum", [14, 14, 19], "Nevim", "נחום"],
+        ["Habakkuk", [17, 20, 19], "Nevim", "חבקוק"],
+        ["Zephaniah", [18, 15, 20], "Nevim", "צפניה"],
+        ["Haggai", [15, 23], "Nevim", "חגי"],
+        ["Zechariah", [17, 17, 10, 14, 11, 15, 14, 23, 17, 12, 17, 14, 9, 21], "Nevim", "זכריה"],
+        ["Malachi", [14, 17, 24], "Nevim", "מלאכי"],
+        ["Psalms", [6, 12, 9, 9, 13, 11, 18, 10, 21, 18, 7, 9, 6, 7, 5, 11, 15, 51, 15, 10, 14, 32, 6, 10, 22, 12, 14, 9, 11, 13, 25, 11, 22, 23, 28, 13, 40, 23, 14, 18, 14, 12, 5, 27, 18, 12, 10, 15, 21, 23, 21, 11, 7, 9, 24, 14, 12, 12, 18, 14, 9, 13, 12, 11, 14, 20, 8, 36, 37, 6, 24, 20, 28, 23, 10, 11, 20, 72, 13, 20, 17, 7, 19, 13, 14, 17, 7, 19, 53, 17, 16, 16, 5, 23, 11, 13, 12, 9, 9, 5, 8, 29, 22, 35, 45, 48, 43, 14, 31, 7, 10, 10, 9, 8, 18, 19, 2, 29, 176, 7, 8, 9, 4, 8, 5, 6, 5, 6, 8, 8, 3, 18, 3, 3, 21, 26, 9, 8, 24, 14, 10, 8, 12, 15, 21, 10, 20, 14, 9, 6], "Ketuvim", "תהלים"],
+        ["Proverbs", [33, 22, 35, 27, 23, 35, 27, 36, 18, 32, 31, 28, 25, 35, 33, 33, 28, 24, 29, 30, 31, 29, 35, 34, 28, 28, 27, 28, 27, 33, 31], "Ketuvim", "משלי"],
+        ["Job", [22, 13, 26, 21, 27, 30, 21, 22, 35, 22, 20, 25, 28, 22, 35, 22, 16, 21, 29, 29, 34, 30, 17, 25, 6, 14, 23, 28, 25, 31, 40, 22, 33, 37, 16, 33, 24, 41, 30, 32, 26, 17], "Ketuvim", "איוב"],
+        ["Song of Songs", [17, 17, 11, 16, 16, 12, 14, 14], "Ketuvim", "שיר השירים"],
+        ["Ruth", [22, 23, 18, 22], "Ketuvim", "רות"],
+        ["Lamentations", [22, 22, 66, 22, 22], "Ketuvim", "איכה"],
+        ["Ecclesiastes", [18, 26, 22, 17, 19, 12, 29, 17, 18, 20, 10, 14], "Ketuvim", "קהלת"],
+        ["Esther", [22, 23, 15, 17, 14, 14, 10, 17, 32, 3], "Ketuvim", "אסתר"],
+        ["Daniel", [21, 49, 33, 34, 30, 29, 28, 27, 27, 21, 45, 13], "Ketuvim", "דניאל"],
+        ["Ezra", [11, 70, 13, 24, 17, 22, 28, 36, 15, 44], "Ketuvim", "עזרא"],
+        ["Nehemiah", [11, 20, 38, 17, 19, 19, 72, 18, 37, 40, 36, 47, 31], "Ketuvim", "נחמיה"],
+        ["I Chronicles", [54, 55, 24, 43, 41, 66, 40, 40, 44, 14, 47, 41, 14, 17, 29, 43, 27, 17, 19, 8, 30, 19, 32, 31, 31, 32, 34, 21, 30], "Ketuvim", "דברי הימים א"],
+        ["II Chronicles", [18, 17, 17, 22, 14, 42, 22, 18, 31, 19, 23, 16, 23, 14, 19, 14, 19, 34, 11, 37, 20, 12, 21, 27, 28, 23, 9, 27, 36, 27, 21, 33, 25, 33, 27, 23], "Ketuvim", "דברי הימים ב"],
+      ];
+      let globalScore = 0,
+        roundCounter = 0,
+        timer,
+        timeLeft = 30,
+        target = {};
+      let selectedBooks = [];
+
+      window.onload = function () {
+        otData.forEach((b, index) => {
+          let container = document.getElementById(
+            b[2] === "Torah" ? "grid-torah" : b[2] === "Nevim" ? "grid-neviim" : "grid-ketuvim"
+          );
+          let div = document.createElement("div");
+          div.className = "book-item";
+          div.innerHTML = `<input type="checkbox" id="book-${index}" class="book-cb" value="${b[3]}"><label for="book-${index}">${b[3]}</label>`;
+          container.appendChild(div);
+        });
+      };
+
+      function toggleSection(sectionId, isChecked) {
+        document.getElementById(sectionId).querySelectorAll(".book-cb").forEach((cb) => (cb.checked = isChecked));
+      }
+
+      function saveAndStart() {
+        selectedBooks = Array.from(document.querySelectorAll(".book-cb:checked")).map((cb) => cb.value);
+        if (selectedBooks.length === 0) {
+          alert("חובה לבחור לפחות ספר אחד!");
+          return;
+        }
+        document.getElementById("selection-screen").style.display = "none";
+        startNewGame();
+      }
+
+      function toGematria(num) {
+        if (num <= 0) return "";
+        let letters = { 400: "ת", 300: "ש", 200: "ר", 100: "ק", 90: "צ", 80: "פ", 70: "ע", 60: "ס", 50: "נ", 40: "מ", 30: "ל", 20: "כ", 10: "י", 9: "ט", 8: "ח", 7: "ז", 6: "ו", 5: "ה", 4: "ד", 3: "ג", 2: "ב", 1: "א" };
+        if (num === 15) return "טו";
+        if (num === 16) return "טז";
+        let str = "", keys = Object.keys(letters).sort((a, b) => b - a);
+        for (let key of keys) {
+          while (num >= key) { str += letters[key]; num -= key; }
+        }
+        return str;
+      }
+
+      function cleanHebrewText(raw) {
+        let clean = raw.replace(/<\/?[^>]+(>|$)/g, " ").replace(/&nbsp;/g, " ").replace(/[^\u0590-\u05FF\s׃־]/g, "").replace(/\|/g, " ").replace(/-/g, " ").replace(/־/g, " ").replace(/\s+/g, " ");
+        let idx = clean.indexOf("׃");
+        return idx !== -1 ? clean.substring(0, idx + 1) : clean.trim();
+      }
+
+      function playTone(freq, duration = 0.2) {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = freq;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          gain.gain.setValueAtTime(0.3, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      function startNewGame() {
+        globalScore = 0;
+        roundCounter = 0;
+        generateAndFetch();
+      }
+
+      async function generateAndFetch() {
+        if (roundCounter >= 5) { showFinalScore(); return; }
+        roundCounter++;
+        document.getElementById("game-ui").style.display = "none";
+        document.getElementById("round-result-ui").style.display = "none";
+        document.getElementById("loader-screen").style.display = "flex";
+
+        let pool = otData.filter((b) => selectedBooks.includes(b[3]));
+        let b = pool[Math.floor(Math.random() * pool.length)];
+        let chapIdx = Math.floor(Math.random() * b[1].length);
+        let verseNum = Math.floor(Math.random() * b[1][chapIdx]) + 1;
+
+        target = { category: b[2], bookHeb: b[3], totalChaps: b[1].length, bookEng: b[0], chapter: chapIdx + 1, verse: verseNum, vInChap: b[1][chapIdx], ref: `${b[0]} ${chapIdx + 1}:${verseNum}` };
+
+        try {
+          const r = await fetch(`https://www.sefaria.org/api/texts/${target.ref}?context=0`);
+          const d = await r.json();
+          document.getElementById("hebrew-text").innerText = cleanHebrewText(d.he);
+          document.getElementById("round-num").innerText = roundCounter;
+          document.getElementById("p-bar").style.width = ((roundCounter - 1) / 5) * 100 + "%";
+          document.getElementById("sefaria-btn").href = `https://www.sefaria.org/${target.ref.replace(" ", ".")}`;
+          document.getElementById("loader-screen").style.display = "none";
+          document.getElementById("category-ui").style.display = "block";
+          document.getElementById("book-ui").style.display = "none";
+          document.getElementById("chapter-ui").style.display = "none";
+          document.getElementById("verse-ui").style.display = "none";
+          document.getElementById("game-ui").style.display = "block";
+          startTimer();
+        } catch (e) {
+          document.getElementById("loader-text").innerText = "שגיאה בחיבור, מנסה שוב...";
+          setTimeout(generateAndFetch, 2000);
+        }
+      }
+
+      function startTimer() {
+        timeLeft = 30;
+        document.getElementById("timer-display").innerText = timeLeft;
+        document.getElementById("timer-display").classList.remove("warning");
+        clearInterval(timer);
+        timer = setInterval(() => {
+          timeLeft--;
+          document.getElementById("timer-display").innerText = timeLeft;
+          if (timeLeft <= 5 && timeLeft > 0) {
+            document.getElementById("timer-display").classList.add("warning");
+            playTone(800, 0.15);
+          } else if (timeLeft > 5) {
+            document.getElementById("timer-display").classList.remove("warning");
+          }
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            document.getElementById("timer-display").classList.remove("warning");
+            finishRound(0, "נגמר הזמן!");
+          }
+        }, 1000);
+      }
+
+      function checkCategory(c) {
+        if (c === target.category) {
+          document.getElementById("category-ui").style.display = "none";
+          let opt = document.getElementById("book-options");
+          opt.innerHTML = "";
+          otData.filter((b) => b[2] === c && selectedBooks.includes(b[3])).forEach((b) => {
+            let btn = document.createElement("button");
+            btn.className = "item-btn";
+            btn.innerText = b[3];
+            btn.onclick = () => checkBook(b[3]);
+            opt.appendChild(btn);
+          });
+          document.getElementById("book-ui").style.display = "block";
+        } else { finishRound(0, "טעות בקטגוריה."); }
+      }
+
+      function checkBook(b) {
+        if (b === target.bookHeb) {
+          document.getElementById("book-ui").style.display = "none";
+          let opt = document.getElementById("chapter-options");
+          opt.innerHTML = "";
+          for (let i = 1; i <= target.totalChaps; i++) {
+            let btn = document.createElement("button");
+            btn.className = "item-btn";
+            btn.innerText = toGematria(i);
+            btn.onclick = () => checkChapter(i);
+            opt.appendChild(btn);
+          }
+          document.getElementById("chapter-ui").style.display = "block";
+        } else { finishRound(30, `טעות בספר. התשובה: ${target.bookHeb}`); }
+      }
+
+      function checkChapter(c) {
+        if (c === target.chapter) {
+          document.getElementById("chapter-ui").style.display = "none";
+          let opt = document.getElementById("verse-options");
+          opt.innerHTML = "";
+          for (let i = 1; i <= target.vInChap; i++) {
+            let btn = document.createElement("button");
+            btn.className = "item-btn";
+            btn.innerText = toGematria(i);
+            btn.onclick = () => calculateFinalScore(i);
+            opt.appendChild(btn);
+          }
+          document.getElementById("verse-ui").style.display = "block";
+        } else { finishRound(60, `טעות בפרק. התשובה: פרק ${toGematria(target.chapter)}`); }
+      }
+
+      function calculateFinalScore(vGuess) {
+        let score = 100 - Math.abs(vGuess - target.verse);
+        if (score < 40) score = 40;
+        finishRound(score, score === 100 ? "בול פגיעה!" : "קרוב מאוד!");
+      }
+
+      function finishRound(points, msg) {
+        clearInterval(timer);
+        globalScore += points;
+        document.querySelectorAll(".quiz-section").forEach((s) => (s.style.display = "none"));
+        document.getElementById("round-msg").innerText = msg + " (+" + points + ")";
+        document.getElementById("round-msg").style.color = points >= 40 ? "var(--success)" : "var(--danger)";
+        document.getElementById("ref-title").innerText = `${target.bookHeb} ${toGematria(target.chapter)}:${toGematria(target.verse)}`;
+        document.getElementById("round-result-ui").style.display = "block";
+        document.getElementById("next-btn").innerText = roundCounter >= 5 ? "לתוצאה הסופית" : "לפסוק הבא";
+      }
+
+      function showFinalScore() {
+        document.getElementById("game-ui").style.display = "none";
+        document.getElementById("final-ui").style.display = "block";
+        document.getElementById("total-points-display").innerText = globalScore;
+      }
+
+      function replayGame() {
+        document.getElementById("final-ui").style.display = "none";
+        startNewGame();
+      }
+
+      function backToSelection() {
+        document.getElementById("final-ui").style.display = "none";
+        document.getElementById("selection-screen").style.display = "block";
+        globalScore = 0;
+        roundCounter = 0;
+      }
+    </script>
+  </body>
+</html>
